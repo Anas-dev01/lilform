@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login — Admin Panel</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#94a3b8;
+      --accent:#4f46e5;
+      --success:#16a34a;
+      --danger:#ef4444;
+      --glass: rgba(255,255,255,0.04);
+      --radius:12px;
+      --maxw:420px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    /* Mobile-first layout */
+    html,body{
+      height:100%;
+      margin:0;
+      background: linear-gradient(180deg,#071025 0%, #081426 60%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .card{
+      width:100%;
+      max-width:var(--maxw);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius: var(--radius);
+      box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+      padding:20px;
+      border:1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(6px);
+    }
+
+    header.card-header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .logo{
+      width:46px;
+      height:46px;
+      border-radius:10px;
+      background: linear-gradient(135deg,var(--accent), #06b6d4);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      color:white;
+      box-shadow: 0 6px 18px rgba(79,70,229,0.16);
+      flex:0 0 46px;
+    }
+
+    h1{
+      font-size:18px;
+      margin:0;
+      letter-spacing:-0.2px;
+    }
+
+    p.lead{
+      color:var(--muted);
+      margin:8px 0 18px 0;
+      font-size:13px;
+    }
+
+    form{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    label{
+      font-size:13px;
+      color:var(--muted);
+      display:block;
+    }
+
+    input[type="text"],
+    input[type="password"]{
+      width:90%;
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.02);
+      color:var(--e6,e6eef8);
+      font-size:15px;
+      outline: none;
+      transition: box-shadow .15s, border-color .15s;
+    }
+
+    input:focus{
+      border-color: rgba(79,70,229,0.9);
+      box-shadow: 0 6px 20px rgba(79,70,229,0.08);
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:10px 14px;
+      border-radius:10px;
+      border:0;
+      background:var(--accent);
+      color:white;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+      transition: transform .06s ease, box-shadow .08s ease;
+    }
+
+    .btn:active{ transform: translateY(1px); }
+    .btn.secondary{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      color:var(--muted);
+      font-weight:600;
+    }
+
+    .error{
+      background: rgba(239,68,68,0.08);
+      border-left:4px solid rgba(239,68,68,0.22);
+      color:var(--danger);
+      padding:10px 12px;
+      border-radius:8px;
+      font-size:13px;
+    }
+
+    /* Admin panel */
+    .admin-panel{
+      display:none;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .admin-panel h2{
+      margin:0;
+      font-size:18px;
+    }
+
+    .welcome{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .small{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    footer{
+      margin-top:14px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    @media(min-width:880px){
+      .card{
+        padding:28px;
+      }
+      h1{ font-size:20px; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="wrap" role="main">
+    <section class="card" aria-labelledby="title">
+      <header class="card-header">
+        <div class="logo" aria-hidden="true">AN</div>
+        <div>
+          <h1 id="title">Welcome — Admin Console</h1>
+          <p class="lead">A minimal demo login page.</p>
+        </div>
+      </header>
+
+      <!-- LOGIN UI -->
+      <div id="loginUI" aria-live="polite">
+        <form id="loginForm" novalidate>
+          <div>
+            <label for="username">Username</label>
+            <!-- autofocus is added via JS for accessibility as requested -->
+            <input id="username" name="username" type="text" autocomplete="username" aria-required="true">
+          </div>
+
+          <div>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" aria-required="true">
+          </div>
+
+          <!-- Error message area (hidden by default). role=alert so screen readers announce changes -->
+          <div id="errorMsg" class="error" role="alert" aria-live="assertive" style="display:none;"></div>
+
+          <div class="row" style="margin-top:4px;">
+            <button class="btn" type="submit" id="loginBtn">Sign in</button>
+            <button class="btn secondary" type="button" id="demoFill">Demo</button>
+          </div>
+        </form>
+
+        <!-- <footer>
+          <div class="small">Tip: This page is self-contained; credentials validated client-side for demo purposes.</div>
+        </footer> -->
+      </div>
+
+      <!-- ADMIN PANEL (hidden until login succeeds) -->
+      <div id="adminPanel" class="admin-panel" aria-hidden="true">
+        <h2>Admin Panel</h2>
+        <div class="welcome" id="welcomeMsg">Welcome, Admin</div>
+        <div class="row">
+          <button class="btn secondary" id="logoutBtn" type="button">Logout</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    /*************************************************************************
+     * Simple client-side auth demo
+     *
+     * - The only valid credentials are:
+     *     username: "Admin"
+     *     password: "Admin12344"
+     *
+     * - WARNING: This is a front-end demo. Credentials checked in JavaScript
+     *   and are visible to anyone who views the page source. Do NOT use for
+     *   real authentication. Update the check below if you want to change
+     *   the allowed username/password for testing.
+     *
+     *   Where the credentials are checked: see the function `validateCredentials`
+     *   below (line-commented).
+     *************************************************************************/
+
+    (function(){
+      // Elements
+      const loginForm = document.getElementById('loginForm');
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const errorMsg = document.getElementById('errorMsg');
+      const loginUI = document.getElementById('loginUI');
+      const adminPanel = document.getElementById('adminPanel');
+      const welcomeMsg = document.getElementById('welcomeMsg');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const demoFill = document.getElementById('demoFill');
+
+      // ---- Accessibility touch: autofocus username on load ----
+      // Autocomplete-friendly focus; use a small timeout so it works reliably across browsers.
+      window.addEventListener('load', () => {
+        setTimeout(() => usernameInput.focus(), 60);
+      });
+
+      // Utility: show error
+      function showError(message){
+        errorMsg.textContent = message;
+        errorMsg.style.display = 'block';
+      }
+
+      function clearError(){
+        errorMsg.textContent = '';
+        errorMsg.style.display = 'none';
+      }
+
+      // ---- Credential validation function ----
+      // Update the values below if you want to change the valid credentials.
+      function validateCredentials(enteredUser, enteredPass){
+        // *** Credentials are checked here (client-side) ***
+        // Only valid if username exactly equals "Admin" AND password exactly equals "Admin12344"
+        // (case-sensitive).
+        const VALID_USERNAME = 'Admin';
+        const VALID_PASSWORD = 'Admin12344';
+
+        return enteredUser === VALID_USERNAME && enteredPass === VALID_PASSWORD;
+      }
+
+      // Handle form submission (also handles Enter key because we listen to submit)
+      loginForm.addEventListener('submit', function(evt){
+        evt.preventDefault(); // prevent normal form submission
+
+        clearError();
+
+        const user = usernameInput.value.trim();
+        const pass = passwordInput.value;
+
+        // Basic form validation
+        if(!user){
+          showError('Please enter a username.');
+          usernameInput.focus();
+          return;
+        }
+        if(!pass){
+          showError('Please enter a password.');
+          passwordInput.focus();
+          return;
+        }
+
+        // Validate credentials via the function above
+        if(validateCredentials(user, pass)){
+          // Successful login
+          // Hide login UI and show admin panel on the same page
+          loginUI.style.display = 'none';
+          adminPanel.style.display = 'flex';
+          adminPanel.setAttribute('aria-hidden','false');
+          // Personalize welcome message
+          welcomeMsg.textContent = `Welcome, ${user}`;
+          // clear sensitive field
+          passwordInput.value = '';
+        } else {
+          // Invalid credentials -> show visible error message (no alert())
+          showError('Incorrect username or password. Please try again.');
+          // Optionally clear password for security
+          passwordInput.value = '';
+          passwordInput.focus();
+        }
+      });
+
+      // Demo fill: quickly populate inputs for testing (does not auto-submit)
+      demoFill.addEventListener('click', function(){
+        usernameInput.value = 'Admin';
+        passwordInput.value = 'Admin12344';
+        passwordInput.focus();
+      });
+
+      // Logout button returns user to login view
+      logoutBtn.addEventListener('click', function(){
+        // Reset UI: show login, hide admin panel
+        adminPanel.style.display = 'none';
+        adminPanel.setAttribute('aria-hidden','true');
+        loginUI.style.display = 'block';
+        // Clear inputs and error messages
+        usernameInput.value = '';
+        passwordInput.value = '';
+        clearError();
+        // Focus username again
+        usernameInput.focus();
+      });
+
+      // Extra accessibility: pressing Escape when in admin panel logs out quickly
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape' && adminPanel.style.display === 'flex'){
+          logoutBtn.click();
+        }
+      });
+
+      // Note: This demo keeps everything client-side. In a real app, authentication
+      // must be performed on the server and never rely solely on client-side checks.
+    })();
+  </script>
+</body>
+</html>
